@@ -1,0 +1,255 @@
+{
+  "name": "veille llm",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -144,
+        240
+      ],
+      "id": "ea7dc6cd-41b7-4bb2-9cca-b143bc09eb4a",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tu es un expert en veille technologique spécialisé en IA.\nVoici des articles trouvés sur internet aujourd'hui :\n\n{{ $json.prompt }}\n\nStructure ces informations en JSON valide uniquement :\n[\n  {\n    \"titre\": \"...\",\n    \"resume\": \"...\",\n    \"lien\": \"...\",\n    \"date\": \"{{ $now.toFormat('yyyy-MM-dd') }}\",\n    \"importance\": \"une valeur parmi : haute, moyenne, faible\"\n  }\n]\n\nIMPORTANT : Réponds UNIQUEMENT avec le JSON.\nAucun texte avant, aucun texte après.\nCommence directement par [ et termine par ]",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        368,
+        240
+      ],
+      "id": "2d40f456-88d3-4fa2-bb29-e0464ccc1731",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        64,
+        448
+      ],
+      "id": "a7bb1702-7155-431d-ba89-df518d2e47cb",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ARS1L7QCYD7reLQd",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "query": "=AI Data Engineering MLOps Cloud today news",
+        "options": {
+          "search_depth": "advanced",
+          "max_results": 10,
+          "time_range": "day",
+          "days": 1
+        }
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavily",
+      "typeVersion": 1,
+      "position": [
+        32,
+        240
+      ],
+      "id": "807f5c43-4b21-4864-956b-862917ab3418",
+      "name": "Search",
+      "credentials": {
+        "tavilyApi": {
+          "id": "tEYbXfDuVsc8tk9z",
+          "name": "Tavily account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = items[0].json.text || items[0].json.output;\nconst cleaned = raw.replace(/```json|```/g, '').trim();\nconst articles = JSON.parse(cleaned);\n\nreturn articles.map(article => ({\n  json: {\n    embeds: [{\n      title: `[${article.importance.toUpperCase()}] ${article.titre}`,\n      url: article.lien,\n      description: article.resume,\n      color: article.importance === 'haute' ? 15158332 : \n             article.importance === 'moyenne' ? 16776960 : 3447003,\n      footer: { text: article.date }\n    }]\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        736,
+        240
+      ],
+      "id": "554cdb7b-7198-4d44-adac-2fbe176d1232",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://discord.com/api/webhooks/1478721092695621692/8rUX8h6b2t0VuLV-DDnKJ8ttErkNu5FOTP-9l31-3n9_tdDDMc3Kr--cvp8nDky85iof",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "embeds",
+              "value": "={{ $json.embeds }}"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        944,
+        240
+      ],
+      "id": "24b1f45e-0634-421a-bb56-6f58a91e2fd0",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        368,
+        464
+      ],
+      "id": "bfb5ad9c-36f9-4e9a-aa43-d08af33c2eb4",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "JcPU1KrNbf8QfXoO",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = items[0].json.results;\n\nconst formatted = results.map((r, i) => \n  `Article ${i+1}:\n  Titre: ${r.title}\n  URL: ${r.url}\n  Contenu: ${r.content}\n  ---`\n).join('\\n');\n\nreturn [{\n  json: {\n    prompt: formatted\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        192,
+        240
+      ],
+      "id": "834f74ab-e0e9-4245-9de8-40bc5ea3a64c",
+      "name": "Code in JavaScript1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Search": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "1a480684-d0d6-4cb1-8822-0f93d831ad18",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6680d23cbbd9401200fa7bc44960f5808e17de1be05c1cef2f04953d702a0932"
+  },
+  "id": "QaBueXXbHshJcuK0",
+  "tags": []
+}

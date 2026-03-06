@@ -1,0 +1,407 @@
+{
+  "name": "veille RSS discord",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -112,
+        0
+      ],
+      "id": "7a9ebf9d-a8f6-43a2-9499-39d93ec0f1e4",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "numberInputs": 5
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        544,
+        -48
+      ],
+      "id": "c614be9a-cb64-49df-9357-3da2323e81ca",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b8b9cf48-5b48-4563-bbac-7fd92a18542b",
+              "leftValue": "={{ $json.pubDate }}",
+              "rightValue": "={{ $now.minus(24, 'hours').toISO() }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "afterOrEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        752,
+        0
+      ],
+      "id": "a48c0936-8d52-4a61-bf6c-3fa170755731",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://discord.com/api/webhooks/1478721092695621692/8rUX8h6b2t0VuLV-DDnKJ8ttErkNu5FOTP-9l31-3n9_tdDDMc3Kr--cvp8nDky85iof",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "=content-type",
+              "value": "=application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "embeds",
+              "value": "={{ $json.embeds }}"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1376,
+        0
+      ],
+      "id": "2527a497-87e6-47e3-bfc9-0551fdba0b78",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => ({\n  json: {\n    embeds: [{\n      title: item.json.title || \"Sans titre\",\n      url: item.json.link || \"\",\n      description: item.json.contentSnippet || \"Pas de résumé\",\n      color: 3447003,\n      footer: {\n        text: item.json.pubDate || \"\"\n      }\n    }]\n  }\n}));;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        0
+      ],
+      "id": "96907b56-0cc5-41d6-916d-9c5230553cfc",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "url": "https://www.stat4decision.com/fr/feed/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        -352
+      ],
+      "id": "a117c468-d2c6-4b62-952a-2db82c6ac6f0",
+      "name": "stat4decision",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://medium.com/feed/tag/data-engineering",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        -176
+      ],
+      "id": "57d2425c-8dae-4c6f-beab-a7ab1c04dd1a",
+      "name": "RSS medium",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://blog.octo.com/feed/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "d1844060-f4ea-4fab-a442-38e5d16a0049",
+      "name": "RSS octo"
+    },
+    {
+      "parameters": {
+        "url": "https://practicaldataengineering.substack.com/feed",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        208
+      ],
+      "id": "6e81c92d-3173-4704-bb49-dc3ddec735c7",
+      "name": "RSS practicaldataengineering",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://towardsdatascience.com/feed",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        416
+      ],
+      "id": "35221542-cb40-4d54-9f3e-8489c2442fb2",
+      "name": "towardsdatascience",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fca5ddee-084c-4f43-a862-d1717124a958",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "611a42fa-a418-422d-a717-9e911346c550",
+              "name": "contentSnippet",
+              "value": "={{ $json.contentSnippet }}",
+              "type": "string"
+            },
+            {
+              "id": "9fb1eeb2-cc3e-4dc7-83ae-b44a5d2bdcc8",
+              "name": "link",
+              "value": "={{ $json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "f60b4d2c-548c-4878-a901-f7281d4b1f8b",
+              "name": "pubDate",
+              "value": "={{ $json.pubDate }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        960,
+        0
+      ],
+      "id": "162f61b0-461d-4179-8470-fe606ecafa55",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1568,
+        0
+      ],
+      "id": "2b753a24-4cde-4980-a808-99d47b1c4ca6",
+      "name": "Wait",
+      "webhookId": "4e23b0ea-0484-47c6-b6bc-e5405f6ead2a"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "stat4decision",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS medium",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS octo",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS practicaldataengineering",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "towardsdatascience",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "stat4decision": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS medium": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "RSS octo": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "RSS practicaldataengineering": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "towardsdatascience": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "f22217a5-4971-4e17-b69c-60273617c0c2",
+  "meta": {
+    "instanceId": "6680d23cbbd9401200fa7bc44960f5808e17de1be05c1cef2f04953d702a0932"
+  },
+  "id": "6Hfq4fHv78vRzaS9",
+  "tags": []
+}
